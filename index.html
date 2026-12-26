@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bebé Biblia • Juegos, Arte y Valores</title>
+  <style>
+    :root {
+      --sky: #E3F6FF; --cream: #FFF8EC; --mint: #D7F5E9; --peach: #FFE5D4;
+      --lavender: #EDE4FF; --gold: #FFB703; --gold-soft: #FFF1C1; --purple: #6C5CE7;
+      --green: #00B894; --pink: #FF7675; --ink: #2B3A4A; --muted: #5C6F82;
+      --card: #FFFFFF; --radius: 22px; --shadow: 0 10px 26px rgba(43, 58, 74, 0.08);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, var(--sky) 0%, #F5FBFF 45%, var(--cream) 100%);
+      color: var(--ink); min-height: 100vh; padding-bottom: 92px;
+    }
+    .app { max-width: 1040px; margin: 0 auto; padding: 14px; }
+    header {
+      background: #fff; border-radius: var(--radius); padding: 14px 16px;
+      box-shadow: var(--shadow); display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .badge {
+      width: 50px; height: 50px; border-radius: 16px;
+      background: linear-gradient(135deg, #FFD166, #FFB703);
+      display: grid; place-items: center; font-size: 26px;
+    }
+    .brand h1 { margin: 0; font-size: 1.25rem; }
+    .brand small { color: var(--muted); font-size: 0.85rem; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      border: 0; border-radius: 999px; padding: 10px 14px; font-weight: 800;
+      font-size: 0.9rem; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    }
+    .chip.stars { background: var(--gold-soft); color: #8A5A00; }
+    .chip.parents { background: var(--mint); color: #0F6A52; }
+    .chip.pro { background: linear-gradient(135deg, var(--purple), #8E7BFF); color: #fff; }
+    main { margin-top: 16px; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .card {
+      background: var(--card); border-radius: var(--radius); padding: 18px;
+      box-shadow: var(--shadow); margin-bottom: 16px;
+    }
+    .card h2 { margin: 0 0 6px; font-size: 1.2rem; }
+    .card p { margin: 0 0 12px; color: var(--muted); line-height: 1.45; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .btn {
+      border: 0; border-radius: 16px; padding: 12px 16px; font-weight: 800;
+      font-size: 0.95rem; cursor: pointer; background: var(--purple); color: #fff;
+    }
+    .btn.secondary { background: #EEF3F8; color: var(--ink); }
+    .btn.green { background: var(--green); color: #fff; }
+    .btn.gold { background: var(--gold); color: #fff; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .options { display: grid; gap: 10px; margin-top: 12px; }
+    .opt-btn {
+      border: 2px solid #E6EEF5; background: #FAFDFE; border-radius: 16px;
+      padding: 13px 14px; text-align: left; font-weight: 700; font-size: 0.95rem;
+      color: var(--ink); cursor: pointer;
+    }
+    .opt-btn.correct { border-color: var(--green); background: #E7FAF3; }
+    .opt-btn.wrong { border-color: var(--pink); background: #FFF0F0; }
+    .feedback { margin-top: 12px; padding: 12px 14px; border-radius: 14px; font-weight: 700; display: none; }
+    .feedback.show { display: block; }
+    .feedback.ok { background: #E7FAF3; color: #0F6A52; }
+    .feedback.hint { background: var(--peach); color: #8C3B19; }
+    .canvas-wrap {
+      width: 100%; max-width: 520px; margin: 0 auto; border-radius: 18px;
+      overflow: hidden; border: 3px solid #D9E8F5; background: #fff; touch-action: none;
+    }
+    #paintCanvas { display: block; width: 100%; height: auto; }
+    .palette { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0; }
+    .swatch { width: 36px; height: 36px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,0.15); cursor: pointer; }
+    .swatch.active { transform: scale(1.16); border-color: var(--ink); }
+    .meter-bar { height: 14px; border-radius: 999px; background: #EAF1F8; overflow: hidden; margin: 10px 0 6px; }
+    .meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--green)); }
+    .item-card {
+      background: #FAFDFE; border: 2px solid #E9F0F6; border-radius: 18px;
+      padding: 14px; text-align: center; display: flex; flex-direction: column; gap: 8px;
+    }
+    .item-card.unlocked { background: #fff; border-color: var(--mint); }
+    .item-emoji { font-size: 40px; }
+    .tag { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; background: var(--lavender); color: var(--purple); }
+    .cmd-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 14px; border-radius: 16px; background: #FAFDFE; border: 2px solid #EAF0F6; margin-bottom: 10px;
+    }
+    .cmd-item.done { background: #EDFCF6; border-color: var(--green); }
+    .cmd-num {
+      width: 34px; height: 34px; border-radius: 12px; background: var(--gold-soft);
+      color: #8A5A00; font-weight: 900; display: grid; place-items: center; flex-shrink: 0;
+    }
+    nav.bottom {
+      position: fixed; left: 0; right: 0; bottom: 0; background: #fff;
+      border-top: 1px solid #E6EEF5; display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px; z-index: 20;
+    }
+    nav.bottom button {
+      border: 0; background: transparent; border-radius: 14px; padding: 8px 4px;
+      font-weight: 800; font-size: 0.78rem; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+    }
+    nav.bottom button.active { background: var(--mint); color: #0F6A52; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(25, 38, 52, 0.55);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: 100%; max-width: 460px; background: #fff; border-radius: 24px; padding: 20px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    input[type="number"] { width: 100%; padding: 12px; border-radius: 12px; border: 2px solid #DCE7F2; font-size: 1rem; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="badge">🎵</div>
+        <div>
+          <h1>Bebé Biblia</h1>
+          <small>Juega, pinta, desbloquea y aprende valores</small>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="chip stars" id="starCounter">⭐ 10 estrellas</span>
+        <button class="chip parents" id="btnParents">🔒 Padres</button>
+        <button class="chip pro" id="btnPro">✨ Pase Familiar</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="tab-play" class="section active">
+        <div class="card">
+          <h2>🎯 Preguntas Bíblicas y Retos</h2>
+          <p>Responde bien para ganar <strong>+5 estrellas</strong>. Si te equivocas, te damos una pista amable.</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="tag" id="quizCategory">Historia bíblica</span>
+            <span style="font-size:0.85rem;color:var(--muted);font-weight:700;" id="quizProgress">1 / 5</span>
+          </div>
+          <h3 id="quizQuestion" style="margin:12px 0 4px;">¿Qué instrumento tocaba David para llevar paz al palacio?</h3>
+          <div class="options" id="quizOptions"></div>
+          <div class="feedback" id="quizFeedback"></div>
+          <div class="row">
+            <button class="btn secondary" id="nextQuizBtn">Siguiente reto ➡️</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-paint" class="section">
+        <div class="card">
+          <h2>🎨 Pinta la Escena con Precisión</h2>
+          <p>Colorea el sol, la nube y la ovejita. Al superar el <strong>60%</strong> ganas <strong>+10 estrellas</strong>.</p>
+          <div class="palette" id="palette"></div>
+          <div class="canvas-wrap"><canvas id="paintCanvas" width="480" height="320"></canvas></div>
+          <div class="meter-bar"><div class="meter-fill" id="paintMeter"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:0.88rem;font-weight:700;color:var(--muted);">
+            <span id="paintPercent">Progreso: 0%</span>
+            <span id="paintStatus">¡Empieza a colorear!</span>
+          </div>
+          <div class="row" style="justify-content:center;">
+            <button class="btn secondary" id="resetPaintBtn">🧹 Reiniciar</button>
+            <button class="btn green" id="claimPaintBtn" disabled>⭐ Reclamar +10</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-album" class="section">
+        <div class="card">
+          <h2>🐑 Álbum de Personajes</h2>
+          <div class="grid" id="charactersGrid"></div>
+        </div>
+        <div class="card">
+          <h2>🎶 Canciones Desbloqueables</h2>
+          <div class="grid" id="songsGrid"></div>
+        </div>
+      </section>
+
+      <section id="tab-cmd" class="section">
+        <div class="card">
+          <h2>📜 Los 10 Mandamientos</h2>
+          <p>Completa cada acción positiva para ganar su medalla y <strong>+4 estrellas</strong>.</p>
+          <div id="cmdList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom">
+    <button class="active" data-tab="play"><span>🎯</span>Jugar</button>
+    <button data-tab="paint"><span>🎨</span>Pintar</button>
+    <button data-tab="album"><span>🐑</span>Álbum</button>
+    <button data-tab="cmd"><span>📜</span>10 Leyes</button>
+  </nav>
+
+  <div class="modal-backdrop" id="gateModal">
+    <div class="modal">
+      <h3>🔒 Control Parental</h3>
+      <p style="color:var(--muted);">Suma para continuar:</p>
+      <strong id="gateQuestion" style="font-size:1.3rem;"></strong>
+      <input type="number" id="gateAnswer" placeholder="Resultado" />
+      <div class="row">
+        <button class="btn secondary" id="cancelGateBtn">Cancelar</button>
+        <button class="btn green" id="verifyGateBtn">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="parentsModal">
+    <div class="modal">
+      <h3>👨‍👩‍👧 Zona de Padres</h3>
+      <ul id="parentStats"></ul>
+      <div class="row">
+        <button class="btn secondary" id="resetProgressBtn">Reiniciar</button>
+        <button class="btn" data-close="parentsModal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="proModal">
+    <div class="modal">
+      <h3>✨ Pase Familiar Bebé Biblia</h3>
+      <p style="color:var(--muted);">Pase Familiar ($3.99/mes) y Packs temáticos ($1.99 c/u). Conecta aquí tu enlace de pago.</p>
+      <div class="row"><button class="btn" data-close="proModal">Cerrar</button></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const KEY = 'bebe_biblia_state_v3';
+      const DEFAULT = { stars: 10, chars: ['david'], songs: ['arpa'], cmds: [], paintClaimed: false };
+      let state = Object.assign({}, DEFAULT);
+      try {
+        const s = JSON.parse(localStorage.getItem(KEY) || '{}');
+        state = Object.assign({}, DEFAULT, s);
+      } catch (e) {}
+
+      function save() {
+        try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+        document.getElementById('starCounter').textContent = '⭐ ' + state.stars + ' estrellas';
+      }
+
+      function tone(freqs) {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const ctxA = new AC();
+          freqs.forEach((f, i) => {
+            const o = ctxA.createOscillator();
+            const g = ctxA.createGain();
+            o.frequency.value = f;
+            g.gain.setValueAtTime(0.1, ctxA.currentTime + i * 0.2);
+            g.gain.exponentialRampToValueAtTime(0.001, ctxA.currentTime + i * 0.2 + 0.3);
+            o.connect(g); g.connect(ctxA.destination);
+            o.start(ctxA.currentTime + i * 0.2);
+            o.stop(ctxA.currentTime + i * 0.2 + 0.31);
+          });
+        } catch (e) {}
+      }
+
+      // Tabs
+      document.querySelectorAll('nav.bottom button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.getAttribute('data-tab');
+          document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+          document.getElementById('tab-' + tab).classList.add('active');
+          document.querySelectorAll('nav.bottom button').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          if (tab === 'album') renderAlbum();
+          if (tab === 'cmd') renderCmds();
+        });
+      });
+
+      // Quiz
+      const QS = [
+        { cat: 'Historia bíblica', q: '¿Qué instrumento tocaba David para llevar paz al palacio?', opts: ['Un arpa suave', 'Un tambor gigante', 'Una campana'], ans: 0, hint: 'Tiene cuerdas suaves.' },
+        { cat: 'Problema de valores', q: 'Tu amigo quiere jugar con tu juguete. ¿Qué haces?', opts: ['Esconderlo', 'Compartirlo por turnos', 'Enojarte'], ans: 1, hint: 'Compartir en paz ayuda a ambos.' },
+        { cat: 'Historia bíblica', q: '¿Qué construyó Noé para cuidar a su familia?', opts: ['Un puente', 'Un arca grande', 'Un castillo'], ans: 1, hint: 'Flotó sobre el agua.' },
+        { cat: 'Problema de valores', q: 'Al terminar de jugar, ¿qué es mejor?', opts: ['Ayudar a guardar', 'Dejar tirado', 'Correr'], ans: 0, hint: 'Ordenar en familia.' },
+        { cat: 'Historia bíblica', q: '¿Qué puso Dios como señal de paz tras la lluvia?', opts: ['Un arcoíris', 'Un rayo', 'Nieve'], ans: 0, hint: 'Lleno de colores.' }
+      ];
+      let qi = 0, answered = false;
+
+      function renderQ() {
+        const item = QS[qi];
+        answered = false;
+        document.getElementById('quizCategory').textContent = item.cat;
+        document.getElementById('quizProgress').textContent = (qi + 1) + ' / ' + QS.length;
+        document.getElementById('quizQuestion').textContent = item.q;
+        const fb = document.getElementById('quizFeedback');
+        fb.className = 'feedback'; fb.textContent = '';
+        const box = document.getElementById('quizOptions');
+        box.innerHTML = '';
+        item.opts.forEach((opt, i) => {
+          const b = document.createElement('button');
+          b.className = 'opt-btn';
+          b.textContent = opt;
+          b.addEventListener('click', () => {
+            if (i === item.ans) {
+              b.classList.add('correct');
+              if (!answered) { state.stars += 5; answered = true; save(); tone([523, 659, 784]); }
+              fb.className = 'feedback show ok'; fb.textContent = '¡Muy bien! +5 estrellas ⭐';
+            } else {
+              b.classList.add('wrong');
+              fb.className = 'feedback show hint'; fb.textContent = 'Pista: ' + item.hint;
+            }
+          });
+          box.appendChild(b);
+        });
+      }
+      document.getElementById('nextQuizBtn').addEventListener('click', () => { qi = (qi + 1) % QS.length; renderQ(); });
+
+      // Pintar
+      const canvas = document.getElementById('paintCanvas');
+      const ctx = canvas.getContext('2d');
+      const COLORS = ['#FFD166', '#74C0FC', '#63E6BE', '#FF8787', '#B197FC', '#FFA94D', '#2B3A4A'];
+      let color = COLORS[0], down = false, cells = new Set();
+
+      function drawScene() {
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = '#9BB2C7'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(90, 75, 42, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(330, 80, 28, 0, Math.PI * 2); ctx.arc(365, 72, 34, 0, Math.PI * 2); ctx.arc(400, 82, 26, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(240, 225, 78, 52, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(315, 200, 30, 0, Math.PI * 2); ctx.stroke();
+      }
+
+      const pal = document.getElementById('palette');
+      COLORS.forEach((c, i) => {
+        const s = document.createElement('button');
+        s.className = 'swatch' + (i === 0 ? ' active' : '');
+        s.style.background = c;
+        s.addEventListener('click', () => {
+          color = c;
+          document.querySelectorAll('.swatch').forEach(x => x.classList.remove('active'));
+          s.classList.add('active');
+        });
+        pal.appendChild(s);
+      });
+
+      function paint(e) {
+        if (!down) return;
+        e.preventDefault();
+        const r = canvas.getBoundingClientRect();
+        const t = e.touches ? e.touches[0] : e;
+        const x = (t.clientX - r.left) * (canvas.width / r.width);
+        const y = (t.clientY - r.top) * (canvas.height / r.height);
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.arc(x, y, 16, 0, Math.PI * 2); ctx.fill();
+        cells.add(Math.floor(x / 32) + '_' + Math.floor(y / 32));
+        const pct = Math.min(100, Math.round((cells.size / 65) * 100));
+        document.getElementById('paintMeter').style.width = pct + '%';
+        document.getElementById('paintPercent').textContent = 'Progreso: ' + pct + '%';
+        if (pct >= 60 && !state.paintClaimed) {
+          document.getElementById('claimPaintBtn').disabled = false;
+          document.getElementById('paintStatus').textContent = '¡Listo para reclamar!';
+        }
+      }
+      canvas.addEventListener('pointerdown', e => { down = true; paint(e); });
+      canvas.addEventListener('pointermove', paint);
+      window.addEventListener('pointerup', () => { down = false; });
+
+      document.getElementById('resetPaintBtn').addEventListener('click', () => {
+        cells.clear(); drawScene();
+        document.getElementById('paintMeter').style.width = '0%';
+        document.getElementById('paintPercent').textContent = 'Progreso: 0%';
+        document.getElementById('paintStatus').textContent = '¡Empieza a colorear!';
+      });
+      document.getElementById('claimPaintBtn').addEventListener('click', () => {
+        if (state.paintClaimed) return;
+        state.paintClaimed = true; state.stars += 10; save();
+        document.getElementById('claimPaintBtn').disabled = true;
+        document.getElementById('paintStatus').textContent = '¡Reclamado (+10 ⭐)!';
+        tone([523, 659, 784, 1046]);
+      });
+
+      // Álbum
+      const CHARS = [
+        { id: 'david', name: 'David', emoji: '🎵', cost: 0 },
+        { id: 'ovejita', name: 'Ovejita Paz', emoji: '🐑', cost: 10 },
+        { id: 'noe', name: 'Noé', emoji: '🚢', cost: 15 },
+        { id: 'ester', name: 'Reina Ester', emoji: '👑', cost: 20 }
+      ];
+      const SONGS = [
+        { id: 'arpa', name: 'Arpa de Paz', emoji: '🪕', cost: 0, notes: [392, 440, 494, 523] },
+        { id: 'arcoiris', name: 'Arcoíris', emoji: '🌈', cost: 10, notes: [523, 587, 659, 784] },
+        { id: 'nana', name: 'Nana', emoji: '🌙', cost: 15, notes: [330, 392, 330, 294] }
+      ];
+      function renderAlbum() {
+        const cg = document.getElementById('charactersGrid'); cg.innerHTML = '';
+        CHARS.forEach(c => {
+          const ok = state.chars.includes(c.id);
+          const d = document.createElement('div');
+          d.className = 'item-card' + (ok ? ' unlocked' : '');
+          d.innerHTML = '<div class="item-emoji">' + c.emoji + '</div><strong>' + c.name + '</strong>';
+          const b = document.createElement('button');
+          b.className = ok ? 'btn secondary' : 'btn gold';
+          b.textContent = ok ? 'Desbloqueado ✓' : 'Desbloquear (' + c.cost + ' ⭐)';
+          if (!ok) b.addEventListener('click', () => {
+            if (state.stars < c.cost) return alert('¡Junta más estrellas!');
+            state.stars -= c.cost; state.chars.push(c.id); save(); renderAlbum();
+          });
+          d.appendChild(b); cg.appendChild(d);
+        });
+        const sg = document.getElementById('songsGrid'); sg.innerHTML = '';
+        SONGS.forEach(s => {
+          const ok = state.songs.includes(s.id);
+          const d = document.createElement('div');
+          d.className = 'item-card' + (ok ? ' unlocked' : '');
+          d.innerHTML = '<div class="item-emoji">' + s.emoji + '</div><strong>' + s.name + '</strong>';
+          const b = document.createElement('button');
+          b.className = ok ? 'btn green' : 'btn gold';
+          b.textContent = ok ? '▶ Escuchar' : 'Desbloquear (' + s.cost + ' ⭐)';
+          b.addEventListener('click', () => {
+            if (ok) return tone(s.notes);
+            if (state.stars < s.cost) return alert('¡Junta más estrellas!');
+            state.stars -= s.cost; state.songs.push(s.id); save(); renderAlbum();
+          });
+          d.appendChild(b); sg.appendChild(d);
+        });
+      }
+
+      // 10 Mandamientos
+      const CMDS = [
+        'Amar a Dios', 'Palabras lindas', 'Agradecer en familia', 'Honrar a mamá y papá',
+        'Cuidar la vida', 'Ser fiel', 'Respetar lo ajeno', 'Decir la verdad',
+        'Alegrarse por otros', 'Dar gracias cada día'
+      ];
+      function renderCmds() {
+        const box = document.getElementById('cmdList'); box.innerHTML = '';
+        CMDS.forEach((t, i) => {
+          const done = state.cmds.includes(i);
+          const d = document.createElement('div');
+          d.className = 'cmd-item' + (done ? ' done' : '');
+          d.innerHTML = '<div style="display:flex;align-items:center;gap:10px;"><div class="cmd-num">' + (i + 1) + '</div><strong>' + t + '</strong></div>';
+          const b = document.createElement('button');
+          b.className = done ? 'btn secondary' : 'btn green';
+          b.textContent = done ? '🏅 Hecho' : '+4 ⭐';
+          if (!done) b.addEventListener('click', () => { state.cmds.push(i); state.stars += 4; save(); renderCmds(); tone([440, 554, 659]); });
+          d.appendChild(b); box.appendChild(d);
+        });
+      }
+
+      // Puerta parental
+      let targetModal = 'parentsModal', expected = 0;
+      function openGate(m) {
+        targetModal = m;
+        const a = 4, b = 5; expected = a + b;
+        document.getElementById('gateQuestion').textContent = '¿Cuánto es ' + a + ' + ' + b + '?';
+        document.getElementById('gateAnswer').value = '';
+        document.getElementById('gateModal').classList.add('open');
+      }
+      document.getElementById('btnParents').addEventListener('click', () => openGate('parentsModal'));
+      document.getElementById('btnPro').addEventListener('click', () => openGate('proModal'));
+      document.getElementById('cancelGateBtn').addEventListener('click', () => document.getElementById('gateModal').classList.remove('open'));
+      document.getElementById('verifyGateBtn').addEventListener('click', () => {
+        if (Number(document.getElementById('gateAnswer').value) !== expected) return alert('Intenta de nuevo.');
+        document.getElementById('gateModal').classList.remove('open');
+        if (targetModal === 'parentsModal') {
+          document.getElementById('parentStats').innerHTML =
+            '<li>Estrellas: <strong>' + state.stars + '</strong></li>' +
+            '<li>Personajes: <strong>' + state.chars.length + '/' + CHARS.length + '</strong></li>' +
+            '<li>Canciones: <strong>' + state.songs.length + '/' + SONGS.length + '</strong></li>' +
+            '<li>Mandamientos: <strong>' + state.cmds.length + '/10</strong></li>';
+        }
+        document.getElementById(targetModal).classList.add('open');
+      });
+      document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => document.getElementById(b.getAttribute('data-close')).classList.remove('open')));
+      document.getElementById('resetProgressBtn').addEventListener('click', () => {
+        state = Object.assign({}, DEFAULT); save(); renderQ(); renderAlbum(); renderCmds();
+        document.getElementById('parentsModal').classList.remove('open');
+      });
+
+      save(); renderQ(); drawScene(); renderAlbum(); renderCmds();
+    })();
+  </script>
+</body>
+</html>
