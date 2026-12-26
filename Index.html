@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bebé Biblia — App MVP</title>
+  <style>
+    :root {
+      --sky: #A8D5E5;
+      --meadow: #98C973;
+      --cream: #FFF5E1;
+      --ink: #2C3E50;
+      --gold: #F5B700;
+      --purple: #6C5CE7;
+      --card: #FFFFFF;
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, var(--sky) 0%, #E7F6FB 48%, var(--cream) 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      padding-bottom: 92px;
+    }
+    .app-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(255,255,255,0.88);
+      backdrop-filter: blur(8px);
+      padding: 14px 20px;
+      border-radius: var(--radius);
+      box-shadow: 0 8px 24px rgba(44,62,80,0.08);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 52px; height: 52px; border-radius: 16px;
+      background: var(--gold); display: grid; place-items: center;
+      font-size: 26px; font-weight: 800; color: #fff;
+    }
+    .brand h1 { margin: 0; font-size: 1.35rem; }
+    .brand small { color: #5C6F82; }
+    .top-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .pill {
+      border: 0; border-radius: 999px; padding: 12px 18px;
+      min-height: 48px; font-weight: 700; cursor: pointer;
+      background: var(--purple); color: #fff; font-size: 0.95rem;
+    }
+    .pill.secondary { background: #EAF6EA; color: #2E5A27; }
+    .stars-box {
+      background: #FFF3C4; padding: 10px 16px; border-radius: 999px;
+      font-weight: 800; font-size: 1rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+      margin-top: 20px;
+    }
+    @media (min-width: 768px) {
+      body { padding-bottom: 24px; }
+      .layout-tablet {
+        display: grid;
+        grid-template-columns: 230px 1fr;
+        gap: 20px;
+        margin-top: 20px;
+        align-items: start;
+      }
+      .nav-bar {
+        position: sticky; top: 18px;
+        flex-direction: column; border-radius: var(--radius);
+        padding: 12px; gap: 8px;
+      }
+      .nav-btn { justify-content: flex-start; border-radius: 16px; }
+    }
+
+    .nav-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      display: flex; justify-content: space-around;
+      background: #fff; padding: 8px 10px;
+      box-shadow: 0 -6px 24px rgba(44,62,80,0.12);
+      z-index: 20;
+    }
+    .nav-btn {
+      border: 0; background: transparent; color: #5C6F82;
+      font-weight: 700; font-size: 0.9rem; padding: 10px 14px;
+      min-height: 54px; border-radius: 14px; cursor: pointer;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .nav-btn.active { background: #E9F5E1; color: #2D5A27; }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 10px 26px rgba(44,62,80,0.08);
+    }
+    .player-16x9 {
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      border-radius: 18px;
+      background: radial-gradient(circle at 30% 30%, #FFEAA7, #A8D5E5 65%, #7EA8BE);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 18px; position: relative; overflow: hidden;
+    }
+    .player-16x9 h2 { margin: 8px 0 4px; font-size: clamp(1.2rem, 2.5vw, 2rem); }
+    .episode-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 14px; }
+    .ep-item {
+      border: 2px solid #E6EEF5; border-radius: 16px; padding: 14px;
+      background: #FCFDFE; cursor: pointer; text-align: left;
+    }
+    .ep-item.locked { opacity: 0.78; border-style: dashed; }
+
+    /* Telón misterioso */
+    .curtain-stage {
+      background: #FFF9EC; border-radius: 18px; padding: 24px;
+      text-align: center; border: 3px dashed #E8C56B;
+    }
+    .mystery-icon { font-size: 72px; filter: blur(10px); transition: filter 0.35s ease; }
+    .mystery-icon.revealed { filter: blur(0); }
+    .options-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 16px; }
+    .option-btn {
+      min-height: 58px; padding: 14px 22px; border-radius: 16px;
+      border: 2px solid var(--sky); background: #fff; font-size: 1.05rem;
+      font-weight: 800; cursor: pointer;
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    dialog {
+      border: 0; border-radius: 22px; padding: 24px; max-width: 440px; width: 92%;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.22);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <div class="brand-badge">♪</div>
+        <div>
+          <h1>Bebé Biblia</h1>
+          <small>Historias, canciones y juegos para móvil y tablet</small>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="stars-box">⭐ <span id="starCount">3</span> estrellas</div>
+        <button class="pill secondary" id="openParentsBtn">🔒 Padres</button>
+        <button class="pill" id="openPlanBtn">Pase Familiar</button>
+      </div>
+    </header>
+
+    <div class="layout-tablet">
+      <nav class="nav-bar" aria-label="Navegación principal">
+        <button class="nav-btn active" data-tab="cuentos">🎬 Cuentos</button>
+        <button class="nav-btn" data-tab="telon">🎭 Telón misterioso</button>
+        <button class="nav-btn" data-tab="valores">💛 Valores</button>
+      </nav>
+
+      <main>
+        <!-- SECCIÓN 1: CUENTOS Y CANCIONES -->
+        <section id="cuentos" class="section active">
+          <div class="card">
+            <div class="player-16x9" id="stage">
+              <div style="font-size: 48px;" id="stageEmoji"> harp 🎶</div>
+              <h2 id="stageTitle">David y el arpa de paz</h2>
+              <p id="stageDesc">El sonido que calma el corazón • Modo 16:9 listo para tablet</p>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:8px;">
+                <button class="pill" id="playToggleBtn">▶ Reproducir canción</button>
+                <button class="pill secondary" id="audioOnlyBtn">🎧 Solo audio (dormir)</button>
+              </div>
+            </div>
+
+            <div class="episode-list" id="episodeList"></div>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 2: TELÓN MISTERIOSO -->
+        <section id="telon" class="section">
+          <div class="card curtain-stage">
+            <h2>Telón misterioso</h2>
+            <p>Toca la respuesta correcta para abrir el telón y ganar una estrella.</p>
+            <div class="mystery-icon" id="mysteryIcon">harp</div>
+            <p id="mysteryFeedback" style="font-weight:700; min-height:24px;"></p>
+            <div class="options-row" id="mysteryOptions"></div>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 3: VALORES -->
+        <section id="valores" class="section">
+          <div class="grid" id="valuesGrid"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL PADRES / SUSCRIPCIÓN -->
+  <dialog id="parentsDialog">
+    <h3>Zona de Padres</h3>
+    <p id="mathPrompt"></p>
+    <input id="mathAnswer" type="number" style="width:100%; padding:12px; font-size:1.1rem; border-radius:12px; border:1px solid #ccc;" />
+    <div style="display:flex; gap:10px; margin-top:14px; justify-content:flex-end;">
+      <button class="pill secondary" onclick="parentsDialog.close()">Cerrar</button>
+      <button class="pill" id="verifyMathBtn">Entrar</button>
+    </div>
+  </dialog>
+
+  <dialog id="planDialog">
+    <h3>Pase Familiar Bebé Biblia</h3>
+    <p>Desbloquea todos los episodios, descargas sin internet y juegos en celular y tablet.</p>
+    <ul>
+      <li>✓ <strong>Plan Mensual:</strong> $4.99 USD / mes</li>
+      <li>✓ <strong>Plan Anual (ahorra 35%):</strong> $39.99 USD / año</li>
+      <li>✓ <strong>Paquete David:</strong> $6.99 USD (compra única)</li>
+    </ul>
+    <div style="display:flex; gap:10px; justify-content:flex-end;">
+      <button class="pill secondary" onclick="planDialog.close()">Luego</button>
+      <button class="pill" id="activateDemoPassBtn">Activar prueba VIP</button>
+    </div>
+  </dialog>
+
+  <script>
+    const state = {
+      stars: 3,
+      vip: false,
+      audioOnly: false,
+      playing: false,
+      currentEp: 0,
+      round: 0
+    };
+
+    const episodes = [
+      { title: "David y el arpa de paz", emoji: "🎶", desc: "El sonido que calma el corazón", free: true },
+      { title: "La fiesta en el palacio", emoji: "👑", desc: "El rey Saúl celebra en paz", free: true },
+      { title: "El regalo del rey", emoji: "🎁", desc: "Generosidad con los servidores", free: false },
+      { title: "Arrullo de la ovejita", emoji: "🐑", desc: "Lullaby para dormir", free: false }
+    ];
+
+    const rounds = [
+      { hint: "🎶", answer: "El arpa dorada", options: ["El arpa dorada", "Un barco", "Una corona"] },
+      { hint: "👑", answer: "El rey Saúl", options: ["Una oveja", "El rey Saúl", "Un camello"] }
+    ];
+
+    const values = [
+      { title: "Compartir en paz", text: "Presta tus juguetes y sonríe." },
+      { title: "Palabras amables", text: "Calma el corazón con tu voz." },
+      { title: "Gratitud", text: "Agradece cada obsequio recibido." }
+    ];
+
+    function renderEpisodes() {
+      const box = document.getElementById("episodeList");
+      box.innerHTML = "";
+      episodes.forEach((ep, idx) => {
+        const locked = !ep.free && !state.vip;
+        const btn = document.createElement("button");
+        btn.className = "ep-item" + (locked ? " locked" : "");
+        btn.innerHTML = `<strong>${ep.emoji} ${ep.title}</strong><br><small>${locked ? "🔒 Pase Familiar" : ep.desc}</small>`;
+        btn.onclick = () => {
+          if (locked) return document.getElementById("planDialog").showModal();
+          state.currentEp = idx;
+          updateStage();
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    function updateStage() {
+      const ep = episodes[state.currentEp];
+      document.getElementById("stageEmoji").textContent = state.audioOnly ? "🌙 🎧" : ep.emoji + " 🎶";
+      document.getElementById("stageTitle").textContent = ep.title;
+      document.getElementById("stageDesc").textContent = state.audioOnly
+        ? "Modo solo audio activo • Ideal para dormir"
+        : ep.desc + " • Modo 16:9 listo para tablet";
+    }
+
+    function renderMystery() {
+      const r = rounds[state.round % rounds.length];
+      const icon = document.getElementById("mysteryIcon");
+      icon.textContent = r.hint;
+      icon.classList.remove("revealed");
+      document.getElementById("mysteryFeedback").textContent = "";
+      const opts = document.getElementById("mysteryOptions");
+      opts.innerHTML = "";
+      r.options.forEach(opt => {
+        const b = document.createElement("button");
+        b.className = "option-btn";
+        b.textContent = opt;
+        b.onclick = () => {
+          if (opt === r.answer) {
+            icon.classList.add("revealed");
+            state.stars += 1;
+            document.getElementById("starCount").textContent = state.stars;
+            document.getElementById("mysteryFeedback").textContent = "¡Muy bien! +1 estrella ⭐";
+            setTimeout(() => { state.round++; renderMystery(); }, 1300);
+          } else {
+            document.getElementById("mysteryFeedback").textContent = "¡Intenta otra vez!";
+          }
+        };
+        opts.appendChild(b);
+      });
+    }
+
+    function renderValues() {
+      const g = document.getElementById("valuesGrid");
+      g.innerHTML = values.map(v => `
+        <div class="card">
+          <h3>${v.title}</h3>
+          <p>${v.text}</p>
+          <button class="pill secondary" onclick="state.stars++; starCount.textContent=state.stars; this.textContent='✓ Completado (+1 ⭐)'; this.disabled=true;">Marcar hoy</button>
+        </div>
+      `).join("");
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      };
+    });
+
+    document.getElementById("playToggleBtn").onclick = (e) => {
+      state.playing = !state.playing;
+      e.target.textContent = state.playing ? "⏸ Pausar" : "▶ Reproducir canción";
+    };
+    document.getElementById("audioOnlyBtn").onclick = () => {
+      state.audioOnly = !state.audioOnly;
+      updateStage();
+    };
+    document.getElementById("openPlanBtn").onclick = () => document.getElementById("planDialog").showModal();
+    document.getElementById("activateDemoPassBtn").onclick = () => {
+      state.vip = true;
+      renderEpisodes();
+      planDialog.close();
+    };
+
+    let expectedAnswer = 0;
+    document.getElementById("openParentsBtn").onclick = () => {
+      const a = 6, b = 4;
+      expectedAnswer = a + b;
+      document.getElementById("mathPrompt").textContent = `Resuelve para continuar: ${a} + ${b} = ?`;
+      document.getElementById("mathAnswer").value = "";
+      parentsDialog.showModal();
+    };
+    document.getElementById("verifyMathBtn").onclick = () => {
+      if (Number(document.getElementById("mathAnswer").value) === expectedAnswer) {
+        parentsDialog.close();
+        document.getElementById("planDialog").showModal();
+      }
+    };
+
+    renderEpisodes();
+    renderMystery();
+    renderValues();
+  </script>
+</body>
+</html>
